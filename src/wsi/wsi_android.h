@@ -11,9 +11,10 @@ namespace dxvk::wsi {
   // ANativeWindow_fromSurface after this call.
   void setAndroidNativeWindow(ANativeWindow* window);
 
-  // Stable C ABI exported by DXGI for the Android JNI bridge.
-  extern "C" void dxvkSetAndroidNativeWindow(ANativeWindow* window);
 
 }
+
+// Stable C ABI exported by DXGI for the Android JNI bridge.
+extern "C" void dxvkSetAndroidNativeWindow(ANativeWindow* window);
 
 #endif

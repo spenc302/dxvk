@@ -12,6 +12,9 @@ namespace dxvk::wsi {
 #if defined(DXVK_WSI_WIN32)
     &Win32WSI,
 #endif
+#if defined(DXVK_WSI_ANDROID)
+    &AndroidWSI,
+#endif
 #if defined(DXVK_WSI_SDL3)
     &Sdl3WSI,
 #endif
@@ -39,6 +42,8 @@ namespace dxvk::wsi {
         // for other platforms however we _need_ to know which WSI to use!
 #if defined(DXVK_WSI_WIN32)
         hint = "Win32";
+#elif defined(DXVK_WSI_ANDROID)
+        hint = "Android";
 #else
         throw DxvkError("DXVK_WSI_DRIVER environment variable unset");
 #endif

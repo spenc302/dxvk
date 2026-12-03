@@ -24,6 +24,24 @@ namespace dxvk::wsi {
 
       return s_encoderWindow;
     }
+
+    HMONITOR androidMonitor() {
+      return reinterpret_cast<HMONITOR>(uintptr_t(1));
+    }
+
+    bool getEncoderDimensions(uint32_t* width, uint32_t* height) {
+      ANativeWindow* window = acquireEncoderWindow();
+      if (!window)
+        return false;
+
+      if (width)
+        *width = uint32_t(ANativeWindow_getWidth(window));
+      if (height)
+        *height = uint32_t(ANativeWindow_getHeight(window));
+
+      ANativeWindow_release(window);
+      return true;
+    }
   }
 
   void setAndroidNativeWindow(ANativeWindow* window) {
@@ -52,35 +70,64 @@ namespace dxvk::wsi {
     }
 
     HMONITOR getDefaultMonitor() override {
-      return nullptr;
+      return androidMonitor();
     }
 
-    HMONITOR enumMonitors(uint32_t) override {
-      return nullptr;
+    HMONITOR enumMonitors(uint32_t index) override {
+      return index == 0 ? androidMonitor() : nullptr;
     }
 
-    HMONITOR enumMonitors(const LUID*[], uint32_t, uint32_t) override {
-      return nullptr;
+    HMONITOR enumMonitors(const LUID*[], uint32_t, uint32_t index) override {
+      return enumMonitors(index);
     }
 
-    bool getDisplayName(HMONITOR, WCHAR (&)[32]) override {
-      return false;
+    bool getDisplayName(HMONITOR monitor, WCHAR (&name)[32]) override {
+      if (monitor != androidMonitor())
+        return false;
+
+      static const WCHAR label[] = L"Android Encoder";
+      std::fill(name, name + 32, WCHAR(0));
+      std::copy(label, label + sizeof(label) / sizeof(label[0]), name);
+      return true;
     }
 
-    bool getDesktopCoordinates(HMONITOR, RECT*) override {
-      return false;
+    bool getDesktopCoordinates(HMONITOR monitor, RECT* rect) override {
+      if (monitor != androidMonitor() || !rect)
+        return false;
+
+      uint32_t width = 0, height = 0;
+      if (!getEncoderDimensions(&width, &height))
+        return false;
+
+      rect->left = 0;
+      rect->top = 0;
+      rect->right = LONG(width);
+      rect->bottom = LONG(height);
+      return true;
     }
 
-    bool getDisplayMode(HMONITOR, uint32_t, WsiMode*) override {
-      return false;
+    bool getDisplayMode(HMONITOR monitor, uint32_t mode, WsiMode* displayMode) override {
+      if (monitor != androidMonitor() || mode != 0 || !displayMode)
+        return false;
+
+      uint32_t width = 0, height = 0;
+      if (!getEncoderDimensions(&width, &height))
+        return false;
+
+      displayMode->width = width;
+      displayMode->height = height;
+      displayMode->refreshRate = { 72, 1 };
+      displayMode->bitsPerPixel = 32;
+      displayMode->interlaced = false;
+      return true;
     }
 
-    bool getCurrentDisplayMode(HMONITOR, WsiMode*) override {
-      return false;
+    bool getCurrentDisplayMode(HMONITOR monitor, WsiMode* displayMode) override {
+      return getDisplayMode(monitor, 0, displayMode);
     }
 
-    bool getDesktopDisplayMode(HMONITOR, WsiMode*) override {
-      return false;
+    bool getDesktopDisplayMode(HMONITOR monitor, WsiMode* displayMode) override {
+      return getDisplayMode(monitor, 0, displayMode);
     }
 
     WsiEdidData getMonitorEdid(HMONITOR) override {
@@ -132,7 +179,7 @@ namespace dxvk::wsi {
     }
 
     HMONITOR getWindowMonitor(HWND) override {
-      return nullptr;
+      return isWindow(nullptr) ? androidMonitor() : nullptr;
     }
 
     bool isWindow(HWND) override {

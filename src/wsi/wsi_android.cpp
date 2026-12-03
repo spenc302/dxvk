@@ -8,6 +8,8 @@
 #include <android/native_window.h>
 #include <vulkan/vulkan_android.h>
 
+#include <algorithm>
+#include <cstdint>
 #include <mutex>
 
 namespace dxvk::wsi {

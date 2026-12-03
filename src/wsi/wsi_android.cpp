@@ -253,4 +253,9 @@ namespace dxvk::wsi {
 
 }
 
+extern "C" __attribute__((visibility("default")))
+void dxvkSetAndroidNativeWindow(ANativeWindow* window) {
+  dxvk::wsi::setAndroidNativeWindow(window);
+}
+
 #endif

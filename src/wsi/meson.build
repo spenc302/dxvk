@@ -1,6 +1,7 @@
 wsi_src = [
   'wsi_edid.cpp',
   'wsi_platform.cpp',
+  'wsi_android.cpp',
   'win32/wsi_monitor_win32.cpp',
   'win32/wsi_platform_win32.cpp',
   'win32/wsi_window_win32.cpp',
@@ -28,6 +29,10 @@ else
     lib_sdl2.partial_dependency(compile_args: true, includes: true),
     lib_glfw.partial_dependency(compile_args: true, includes: true),
   ]
+endif
+
+if get_option('native_android').enabled()
+  wsi_deps += [ cpp.find_library('android', required: true) ]
 endif
 
 wsi_lib = static_library('wsi', wsi_src,

@@ -167,6 +167,9 @@ else
   if lib_glfw.found()
     compiler_args += ['-DDXVK_WSI_GLFW']
   endif
+  if get_option('native_android').enabled()
+    compiler_args += ['-DDXVK_WSI_ANDROID', '-DVK_USE_PLATFORM_ANDROID_KHR']
+  endif
   if get_option('native_xcb').allowed()
     compiler_args += ['-DDXVK_WSI_XCB']
   endif
